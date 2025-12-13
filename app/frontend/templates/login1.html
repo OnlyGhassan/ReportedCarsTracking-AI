@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - نظام إدارة بلاغات السيارات</title>
+
+    <!-- Tailwind -->
+    <script src="/static/tailwindcss.17"></script>
+    <link href="/static/googleapis.css" rel="stylesheet">
+
+    <script>
+        const BACKEND_BASE = "http://localhost:8000"; // ✅ CHANGE IF NEEDED
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            500: '#00897B',
+                            600: '#00796b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            font-family: 'Tajawal', sans-serif;
+        }
+        input:focus {
+            border-color: #00897B !important;
+            box-shadow: 0 0 0 2px rgba(0, 137, 123, 0.2) !important;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+<div class="bg-white shadow-lg border border-gray-200 rounded-2xl p-8 w-full max-w-md">
+
+    <div class="flex flex-col items-center mb-6">
+        <img src="/static/Logo.svg" width="70" class="mb-3"/>
+        <h1 class="text-2xl font-bold text-primary-500">
+            نظام إدارة بلاغات السيارات
+        </h1>
+        <p class="text-gray-500 mt-1 text-sm">تسجيل الدخول</p>
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    <div id="errorBox"
+         class="hidden bg-red-100 text-red-700 text-sm p-3 rounded-lg mb-4">
+    </div>
+
+    <form id="loginForm">
+        <label class="block text-sm text-gray-600 mb-1">اسم المستخدم</label>
+        <input id="username" type="username" required
+               class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 mb-4 text-gray-800">
+
+        <label class="block text-sm text-gray-600 mb-1">كلمة المرور</label>
+        <input id="password" type="password" required
+               class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 mb-6 text-gray-800">
+
+        <button type="submit"
+                class="w-full bg-primary-500 hover:bg-primary-600 text-white py-2 rounded-lg text-lg transition shadow">
+            دخول
+        </button>
+    </form>
+
+    <p class="text-center text-gray-500 text-sm mt-6">
+        جميع الحقوق محفوظة © 1447هـ - 2025م
+    </p>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async function(event){
+    event.preventDefault();
+    const formData = new FormData(event.target);
+    const payload = new URLSearchParams();
+    payload.append("username", formData.get("username"));
+    payload.append("password", formData.get("password"));
+
+    try {
+        const res = await fetch("/auth/login", { method: "POST", body: payload });
+        if (!res.ok) {
+            const error = await res.json();
+            return alert("❌ خطأ: " + (error.detail || res.status));
+        }
+        const data = await res.json();
+        localStorage.setItem("token", data.access_token);
+        window.location.href = "/";  // ✅ إعادة التوجيه إلى index.html
+    } catch (e) {
+        console.error(e);
+        alert("❌ حدث خطأ أثناء تسجيل الدخول");
+    }
+});
+</script>
+
+</body>
+</html>
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - نظام إدارة بلاغات السيارات</title>
+
+    <script src="tailwindcss.17"></script>
+    <link href="googleapis.css" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            500: '#00897B',
+                            600: '#00796b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        input:focus {
+            border-color: #00897B !important;
+            box-shadow: 0 0 0 2px rgba(0, 137, 123, 0.2) !important;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div class="bg-white shadow-lg border border-gray-200 rounded-2xl p-8 w-full max-w-md">
+
+        <div class="flex flex-col items-center mb-6">
+            <img src="Logo.svg" width="70" class="mb-3" />
+            <h1 class="text-2xl font-bold text-primary-500">نظام إدارة بلاغات السيارات</h1>
+            <p class="text-gray-500 mt-1 text-sm">تسجيل الدخول</p>
+        </div>
+
+        <form action="index.html" method="POST">
+
+            <label class="block text-sm text-gray-600 mb-1">اسم المستخدم</label>
+            <input type="text" required
+                   class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 mb-4 text-gray-800 focus:outline-none">
+
+            <label class="block text-sm text-gray-600 mb-1">كلمة المرور</label>
+            <input type="password" required
+                   class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 mb-6 text-gray-800 focus:outline-none">
+
+            <button class="w-full bg-primary-500 hover:bg-primary-600 text-white py-2 rounded-lg text-lg transition shadow">
+                دخول
+            </button>
+
+        </form>
+
+        <p class="text-center text-gray-500 text-sm mt-6">
+            جميع الحقوق محفوظة © 1447هـ - 2025م
+        </p>
+    </div>
+
+</body>
+</html> -->

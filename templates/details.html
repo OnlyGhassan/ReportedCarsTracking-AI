@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>details</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            direction: rtl;
+            background: #F3F3F3;
+            /* Gray 100 */
+            color: #1A1A1A;
+            /* Text Dark */
+        }
+
+        /* ================== الهيدر ================== */
+        .sticky-header {
+            position: sticky;
+            top: 40px;
+            z-index: 999;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 25px;
+            margin: 32px;
+            padding: 20px 32px;
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .header-left,
+        .header-right {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .header-right {
+            text-align: right;
+            align-items: flex-start;
+        }
+
+        .header-left {
+            align-items: flex-end;
+        }
+
+        /* أزرار الهيدر */
+        .header-close-btn,
+        .update-btn {
+            min-width: 150px;
+            font-size: 20px;
+            cursor: pointer;
+            border-radius: 12px;
+            padding: 12px 24px;
+        }
+
+        .header-close-btn {
+            background: #00897b;
+            color: white;
+            border: none;
+            margin-bottom: 8px;
+        }
+
+        .update-btn {
+            background-color: transparent;
+            border: 3px solid #00897b;
+            color: #00897b;
+            border-radius: 10px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .update-btn i {
+            margin-left: 6px;
+        }
+
+        /* نصوص حالة البلاغ */
+        .label {
+            font-size: 30px;
+            font-weight: bold;
+            color: #1A1A1A;
+        }
+
+        .status.active {
+            color: #00897b;
+            font-size: 30px;
+            font-weight: bold;
+            margin-left: 6px;
+        }
+
+        .info {
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .info i {
+            margin-left: 6px;
+            color: #333;
+        }
+
+        .info .divider {
+            color: #D9D9D9;
+        }
+
+        /* ================== الكروت ================== */
+        .cards-container {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            padding: 0 32px;
+            margin-top: 24px;
+        }
+
+        .report-card {
+            margin-top: 0;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: space-between;
+            align-items: center;
+            gap: 28px;
+        }
+
+        /* الصورة يمين */
+        .right-image {
+            width: 500px;
+            height: 200px;
+            background: #A9A9A9;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .right-image i {
+            font-size: 32px;
+            color: #111;
+        }
+
+        /* العمود الأوسط */
+        .center-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .center-info h3 {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 700;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .center-info a {
+            font-size: 14px;
+            text-decoration: none;
+            color: #0066CC;
+            white-space: nowrap;
+        }
+
+        .center-info .camera {
+            font-size: 14px;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* العمود الأيسر */
+        .left-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: flex-end;
+            text-align: right;
+            min-width: 110px;
+        }
+
+        .left-info i {
+            font-size: 18px;
+        }
+
+        .left-info .ago {
+            font-weight: 600;
+            color: #FFB020;
+            white-space: nowrap;
+        }
+
+        .left-info .time {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .left-info .date {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        /* ================== الـ Popup ================== */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .popup-box {
+            background: #fff;
+            width: 90%;
+            max-width: 480px;
+            border-radius: 18px;
+            padding: 30px 25px 90px;
+            position: relative;
+        }
+
+        .popup-close-btn {
+            position: absolute;
+            margin-left: 10px;
+            margin-right: 10px;
+            top: 15px;
+            left: 15px;
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .popup-box h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 700;
+            font-size: 22px;
+            color: #111;
+        }
+
+        .popup-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+
+
+        }
+
+        .popup-form label {
+            font-weight: 600;
+            color: #111;
+            margin-bottom: -5px;
+        }
+
+        .popup-form input {
+            height: 42px;
+            border-radius: 8px;
+            border: 1px solid #D9D9D9;
+            padding: 0 10px;
+            font-size: 14px;
+            color: #111;
+        }
+
+        .popup-form input::placeholder {
+            color: #999;
+        }
+
+        .save-btn {
+            width: 90%;
+            height: 45px;
+            margin: 20px 25px 20px 20px;
+
+            text-align: center;
+            border: none;
+            border-radius: 10px;
+            background: #00897B;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            position: absolute;
+            right: 0;
+            bottom: 0;
+           
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- الهيدر -->
+    <header class="sticky-header">
+        <div class="header-left">
+            <button class="header-close-btn">إغلاق البلاغ</button>
+            <button class="update-btn"><i class="fa-solid fa-pen"></i>تحديث الحالة</button>
+        </div>
+
+        <div class="header-right">
+            <div>
+                <span class="label">حالة البلاغ:</span>
+                <span class="status active">نشط</span>
+            </div>
+
+            <div class="info">
+                <span><i class="fa-solid fa-user"></i> سعد السعد</span>
+                <span class="divider">|</span>
+
+                <span><i class="fa-solid fa-car"></i> 123 A B C</span>
+                <span class="divider">|</span>
+
+                <span><i class="fa-regular fa-file"></i> 0001</span>
+                <span class="divider">|</span>
+
+                <span><i class="fa-solid fa-phone"></i> +966123456789</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- الكروت -->
+    <div class="cards-container">
+        <div class="report-card">
+            <!-- العمود الأيسر -->
+            <div class="left-info">
+                <i class="fa-solid fa-location-arrow"></i>
+                <span class="ago">منذ 1د</span>
+                <span class="time">21:31</span>
+                <span class="date">12- جماد الآخر 1447</span>
+            </div>
+
+            <!-- العمود الأوسط -->
+            <div class="center-info">
+                <h3>تقاطع ابن خلدون / صارم</h3>
+                <a href="#">locationOnTheMap/Aamin.com</a>
+                <div class="camera"><span>آلي</span> <i class="fa-solid fa-camera"></i></div>
+            </div>
+
+            <!-- العمود الأيمن (الصورة) -->
+            <div class="right-image">
+                <i class="fa-regular fa-image"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup -->
+    <div class="popup-overlay" id="popup">
+        <div class="popup-box">
+            <button class="popup-close-btn" id="popupClose">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <h2>تحديث البلاغ</h2>
+
+            <form class="popup-form">
+                <label>المبلّغ:</label>
+                <input type="text" placeholder="سعد السعد">
+
+                <label>الموقع:</label>
+                <input type="text" placeholder="تقاطع ابن خلدون/ صارم">
+
+                <label>زمن الحادثة:</label>
+                <input type="text" placeholder="00:00 — التاريخ">
+
+                <button type="button" class="save-btn">حفظ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Popup إغلاق البلاغ -->
+    <div class="popup-overlay" id="closePopup">
+        <div class="popup-box" style="padding-bottom: 110px;">
+
+            <button class="popup-close-btn" id="closePopupClose">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <h2>إغلاق البلاغ</h2>
+
+            <p style="
+            text-align:center;
+            margin: 30px 0 40px;
+            font-size: 18px;
+            color:#333;">
+                في حال إغلاق البلاغ لا يمكن التراجع<br>
+                هل أنت متأكد؟
+            </p>
+
+            <!-- أزرار -->
+            <div style="
+    display:flex;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 20px 25px;
+    box-sizing:border-box;">
+
+                <!-- زر التأكيد (يمين) -->
+                <button type="button" id="confirmClose" style="
+        flex: 1;
+        height: 48px;
+        border-radius: 10px;
+        background:#00897B;
+        color:white;
+        font-size: 18px;
+        font-weight: 700;
+        border:none;
+        cursor:pointer;">
+                    إغلاق البلاغ
+                </button>
+
+                <!-- زر الإلغاء (يسار) -->
+                <button type="button" id="cancelClose" style="
+        flex: 1;
+        height: 48px;
+        border-radius: 10px;
+        border: 3px solid #00897B;
+        background:white;
+        color:#00897B;
+        font-size: 18px;
+        font-weight: 700;
+        cursor:pointer;">
+                    إلغاء
+                </button>
+
+            </div>
+
+
+        </div>
+    </div>
+
+
+    <!-- JavaScript -->
+    <script>
+        const popup = document.getElementById('popup');
+        const openBtn = document.querySelector('.update-btn');
+        const closeBtn = document.getElementById('popupClose');
+
+        openBtn.addEventListener('click', () => {
+            popup.style.display = 'flex';
+        });
+
+        closeBtn.addEventListener('click', () => {
+            popup.style.display = 'none';
+        });
+
+        popup.addEventListener('click', (e) => {
+            if (e.target === popup) popup.style.display = 'none';
+        });
+
+
+        const closePopup = document.getElementById('closePopup');
+        const openCloseBtn = document.querySelector('.header-close-btn'); // زر "إغلاق البلاغ"
+        const closePopupClose = document.getElementById('closePopupClose');
+        const cancelClose = document.getElementById('cancelClose');
+
+        // فتح نافذة الإغلاق
+        openCloseBtn.addEventListener('click', () => {
+            closePopup.style.display = 'flex';
+        });
+
+        // زر X أو إلغاء
+        closePopupClose.addEventListener('click', () => {
+            closePopup.style.display = 'none';
+        });
+
+        cancelClose.addEventListener('click', () => {
+            closePopup.style.display = 'none';
+        });
+
+        // إغلاق بالنقر خارج النافذة
+        closePopup.addEventListener('click', (e) => {
+            if (e.target === closePopup) closePopup.style.display = 'none';
+        });
+
+        // هنا تضعين حدث زر "إغلاق البلاغ"
+        document.getElementById('confirmClose').addEventListener('click', () => {
+            alert("تم إغلاق البلاغ بنجاح ✔️");
+            closePopup.style.display = 'none';
+        });
+
+
+    </script>
+
+</body>
+
+</html>

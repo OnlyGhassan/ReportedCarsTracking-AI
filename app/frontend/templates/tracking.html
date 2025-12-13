@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Tracking for Report #{{ report.report_id }}</h2>
+
+<p>
+    <strong>Car Plate:</strong> {{ report.car_plate_id }}<br>
+    <strong>Status:</strong> {{ report.status }}<br>
+    <strong>City:</strong> {{ report.city }}<br>
+    <strong>Date:</strong> {{ report.date }}<br>
+</p>
+
+<table class="data-table">
+    <thead>
+    <tr>
+        <th>#</th>
+        <th>Camera ID</th>
+        <th>City</th>
+        <th>Street</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Photo</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for t in records %}
+    <tr>
+        <td>{{ t.number_of_tracking }}</td>
+        <td>{{ t.camera_id }}</td>
+        <td>{{ t.camera.city if t.camera else '' }}</td>
+        <td>{{ t.camera.street_name if t.camera else '' }}</td>
+        <td>{{ t.date }}</td>
+        <td>{{ t.time }}</td>
+        <td>{{ t.photo }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

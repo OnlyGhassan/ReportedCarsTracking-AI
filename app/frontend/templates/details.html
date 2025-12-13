@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تفاصيل البلاغ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Tailwind -->
+    <script src="/static/tailwindcss.17"></script>
+    <link href="/static/googleapis.css" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            500: '#00897B',
+                            600: '#00796b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { font-family: 'Tajawal', sans-serif; }
+    </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen text-gray-800">
+
+<!-- Header -->
+<header class="bg-primary-500 text-white p-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold">تفاصيل البلاغ رقم {{ report.reportID }}</h1>
+    <a href="/" class="bg-white text-primary-500 px-4 py-2 rounded-lg font-semibold hover:bg-gray-100">
+        ← الرجوع
+    </a>
+</header>
+
+<!-- Main -->
+<main class="p-6 max-w-7xl mx-auto space-y-6">
+
+    <!-- Report Info -->
+    <section class="bg-white rounded-lg p-6 shadow border border-gray-200">
+        <h2 class="text-lg font-bold text-primary-600 mb-4">معلومات البلاغ</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- <div><strong>الحالة:</strong> {{ report.status }}</div> -->
+            <div><strong>التاريخ:</strong> {{ report.date }}</div>
+            <div><strong>الوقت:</strong> {{ report.time }}</div>
+            <div><strong>المدينة:</strong> {{ report.city }}</div>
+            <div class="md:col-span-2"><strong>الوصف:</strong> {{ report.description or "—" }}</div>
+        </div>
+
+        {% if report.status != "closed" %}
+        <form method="post" action="/api/reports/{{ report.reportID }}/close" class="mt-4">
+            <button class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg">
+                إغلاق البلاغ
+            </button>
+        </form>
+        {% endif %}
+    </section>
+
+    <!-- Car Info -->
+    <section class="bg-white rounded-lg p-6 shadow border border-gray-200">
+        <h2 class="text-lg font-bold text-primary-600 mb-4">معلومات السيارة</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><strong>رقم اللوحة:</strong> {{ report.car_plate_id }}</div>
+            <div><strong>الشركة:</strong> {{ report.car.company }}</div>
+            <div><strong>الموديل:</strong> {{ report.car.model }}</div>
+            <div><strong>سنة الصنع:</strong> {{ report.car.manufacturer_year }}</div>
+            <div><strong>اللون:</strong> {{ report.car.color }}</div>
+            <div><strong>الرقم التسلسلي:</strong> {{ report.car.serial_number }}</div>
+        </div>
+    </section>
+
+    <!-- Owner Info -->
+    <section class="bg-white rounded-lg p-6 shadow border border-gray-200">
+        <h2 class="text-lg font-bold text-primary-600 mb-4">معلومات المالك</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><strong>الاسم:</strong> {{ report.owner.full_name }}</div>
+            <div><strong>رقم الهوية:</strong> {{ report.owner.car_owner_ssn }}</div>
+            <div><strong>رقم الهاتف:</strong> {{ report.owner.phone_number }}</div>
+            <div><strong>تاريخ الميلاد:</strong> {{ report.owner.birthdate }}</div>
+        </div>
+    </section>
+
+    <!-- Tracking Table -->
+    <section class="bg-white rounded-lg p-6 shadow border border-gray-200">
+        <h2 class="text-lg font-bold text-primary-600 mb-4">
+            سجل التتبع ({{ tracking_entries|length }})
+        </h2>
+
+        {% if tracking_entries %}
+        <div class="overflow-x-auto">
+            <table class="w-full border border-gray-200">
+                <thead class="bg-primary-500 text-white">
+                    <tr>
+                        <th class="p-3 text-right">#</th>
+                        <th class="p-3 text-right">الكاميرا</th>
+                        <th class="p-3 text-right">المدينة</th>
+                        <th class="p-3 text-right">الشارع</th>
+                        <th class="p-3 text-right">التاريخ</th>
+                        <th class="p-3 text-right">الوقت</th>
+                        <th class="p-3 text-right">الصورة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in tracking_entries %}
+                    <tr class="border-t hover:bg-gray-50">
+                        <!-- <td class="p-3">{{ t.photo }}</td> -->
+                        <td class="p-3">{{ t.number_of_tracking }}</td>
+                        <td class="p-3">{{ t.camera.camera_id }}</td>
+                        <td class="p-3">{{ t.camera.city }}</td>
+                        <td class="p-3">{{ t.camera.street_name }}</td>
+                        <td class="p-3">{{ t.date }}</td>
+                        <td class="p-3">{{ t.time }}</td>
+                        <td class="p-3">
+                            {% if t.photo %}
+                            <a href="{{ t.photo }}" target="_blank" class="text-primary-500 underline">
+                                عرض
+                            </a>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-gray-500">لم يتم تسجيل أي تتبع حتى الآن.</p>
+        {% endif %}
+    </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="bg-primary-500 text-white text-center p-4 mt-10">
+    جميع الحقوق محفوظة © وزارة الداخلية – المملكة العربية السعودية
+</footer>
+
+<script>
+const reportId = window.location.pathname.split("/")[2];
+const token = localStorage.getItem("token");
+
+async function loadDetails() {
+    const res = await fetch(`/reportsdb/reports/${reportId}`, {
+        headers: { "Authorization": `Bearer ${token}` }
+    });
+
+    const data = await res.json();
+
+    document.getElementById("report_number").textContent = data.report_id;
+    document.getElementById("car_plate").textContent = data.car_plate_id;
+    document.getElementById("date").textContent = data.date;
+    document.getElementById("time").textContent = data.time;
+    document.getElementById("city").textContent = data.city;
+    document.getElementById("status").textContent = data.status;
+}
+loadDetails();
+
+
+</script>
+
+
+</body>
+</html>

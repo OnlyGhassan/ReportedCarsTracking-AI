@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل البلاغ - نظام إدارة بلاغات السيارات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#e0f2f1',
+                            100: '#b2dfdb',
+                            200: '#80cbc4',
+                            300: '#4db6ac',
+                            400: '#26a69a',
+                            500: '#00897B',
+                            600: '#00796b',
+                            700: '#00695c',
+                            800: '#004d40',
+                            900: '#003d33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Tajawal', sans-serif; }
+        .status-new { background-color: #e3f2fd; color: #1565c0; }
+        .status-review { background-color: #fff8e1; color: #f57f17; }
+        .status-investigate { background-color: #fff3e0; color: #e65100; }
+        .status-resolved { background-color: #e8f5e9; color: #2e7d32; }
+        .status-closed { background-color: #eceff1; color: #455a64; }
+        .status-cancelled { background-color: #ffebee; color: #c62828; }
+        input:focus, select:focus, textarea:focus {
+            border-color: #00897B !important;
+            box-shadow: 0 0 0 2px rgba(0, 137, 123, 0.2) !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen">
+    <nav class="bg-white border-b border-gray-200 px-6 py-4 shadow-sm">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <a href="/" class="text-gray-500 hover:text-primary-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                </a>
+                <h1 class="text-2xl font-bold text-primary-500">تفاصيل البلاغ</h1>
+            </div>
+            <span id="reportNumber" class="text-lg font-mono text-gray-500 bg-gray-100 px-3 py-1 rounded-lg"></span>
+        </div>
+    </nav>
+
+    <main class="p-6 max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold text-primary-700">معلومات البلاغ</h2>
+                        <button onclick="toggleEditMode()" id="editBtn" class="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg text-sm transition shadow-sm">
+                            تعديل البيانات
+                        </button>
+                    </div>
+                    <form id="reportForm" onsubmit="updateReport(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">حالة البلاغ</label>
+                                <select name="status" id="statusField" disabled class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none">
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">التاريخ</label>
+                                <input type="date" name="date" id="dateField" disabled class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">الوقت</label>
+                                <input type="time" name="time" id="timeField" disabled class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">موديل السيارة</label>
+                                <input type="text" name="car_model" id="carModelField" disabled class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">لون السيارة</label>
+                                <input type="text" name="car_color" id="carColorField" disabled class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">المدينة</label>
+                                <select name="city" id="cityField" disabled class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none">
+                                    <option value="الرياض">الرياض</option>
+                                    <option value="جدة">جدة</option>
+                                    <option value="مكة المكرمة">مكة المكرمة</option>
+                                    <option value="المدينة المنورة">المدينة المنورة</option>
+                                    <option value="الدمام">الدمام</option>
+                                    <option value="الخبر">الخبر</option>
+                                    <option value="الأحساء">الأحساء</option>
+                                    <option value="القطيف">القطيف</option>
+                                    <option value="الطائف">الطائف</option>
+                                    <option value="تبوك">تبوك</option>
+                                    <option value="بريدة">بريدة</option>
+                                    <option value="خميس مشيط">خميس مشيط</option>
+                                    <option value="أبها">أبها</option>
+                                    <option value="نجران">نجران</option>
+                                    <option value="جازان">جازان</option>
+                                    <option value="ينبع">ينبع</option>
+                                    <option value="حائل">حائل</option>
+                                    <option value="الجبيل">الجبيل</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">اسم المالك</label>
+                                <input type="text" name="owner_name" id="ownerNameField" disabled class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">رقم الهاتف</label>
+                                <input type="tel" name="owner_phone" id="ownerPhoneField" disabled class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">رقم الهوية</label>
+                                <input type="text" name="owner_id" id="ownerIdField" disabled class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm text-gray-600 mb-1">وصف البلاغ</label>
+                                <textarea name="description" id="descriptionField" disabled rows="3" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none"></textarea>
+                            </div>
+                        </div>
+                        <div id="editActions" class="mt-4 hidden flex justify-end gap-3">
+                            <button type="button" onclick="cancelEdit()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg transition">إلغاء</button>
+                            <button type="submit" class="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg transition shadow-sm">حفظ التغييرات</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+                    <h2 class="text-lg font-semibold text-primary-700 mb-4">إضافة تحديث جديد</h2>
+                    <form id="updateForm" onsubmit="addUpdate(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">تغيير الحالة إلى</label>
+                                <select name="new_status" id="newStatusField" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none">
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-600 mb-1">اسم المُحدث</label>
+                                <input type="text" name="updated_by" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none" placeholder="اسمك">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm text-gray-600 mb-1">ملاحظات التحديث</label>
+                                <textarea name="update_note" rows="2" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-gray-800 focus:outline-none" placeholder="أضف ملاحظات حول هذا التحديث..."></textarea>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex justify-end">
+                            <button type="submit" class="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg transition shadow-sm">إضافة تحديث</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+                    <h2 class="text-lg font-semibold text-primary-700 mb-4">سجل التحديثات</h2>
+                    <div id="updatesList" class="space-y-4 max-h-[600px] overflow-y-auto">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/details.js"></script>
+    <script>
+        const reportId = {{ report_id }};
+    </script>
+</body>
+</html>

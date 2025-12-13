@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Reports</h2>
+
+<form method="get" class="filters-form">
+    <label>From date:
+        <input type="date" name="from_date" value="{{ from_date if from_date else '' }}">
+    </label>
+
+    <label>To date:
+        <input type="date" name="to_date" value="{{ to_date if to_date else '' }}">
+    </label>
+
+    <label>City:
+        <select name="city">
+            <option value="">All</option>
+            {% for c in cities %}
+            <option value="{{ c }}" {% if city_filter == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+    </label>
+
+    <label>Status:
+        <select name="status">
+            <option value="">All</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>pending</option>
+            <option value="In tracking" {% if status_filter == 'In tracking' %}selected{% endif %}>In tracking</option>
+            <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>closed</option>
+        </select>
+    </label>
+
+    <button type="submit">Filter</button>
+</form>
+
+<table class="data-table">
+    <thead>
+    <tr>
+        <th>Report ID</th>
+        <th>Car Plate</th>
+        <th>Owner SSN</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>City</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for r in reports %}
+    <tr>
+        <td>
+            {% if r.status != 'pending' %}
+            <a href="/ui/reports/{{ r.report_id }}/tracking" target="_blank">
+                {{ r.report_id }}
+            </a>
+            {% else %}
+            {{ r.report_id }}
+            {% endif %}
+        </td>
+        <td>{{ r.car_plate_id }}</td>
+        <td>{{ r.car_owner_ssn }}</td>
+        <td>{{ r.date }}</td>
+        <td>{{ r.time }}</td>
+        <td>{{ r.city }}</td>
+        <td>{{ r.status }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
